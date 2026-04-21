@@ -1,0 +1,87 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "_comment": [
+    "Claude Code project settings for this repository.",
+    "This file is the Claude-facing peer of .codex/config.toml.",
+    "",
+    "Keep this file conservative. Do NOT place secrets, tokens, credentials,",
+    "or project-private values here. Use environment variables or a local",
+    "secrets store for those.",
+    "",
+    "The permissions block below is an EXAMPLE list. Trim it so that it only",
+    "reflects this project's real command needs. The default posture is to",
+    "require approval for anything that mutates Git state, deploys",
+    "infrastructure, installs packages, or executes arbitrary shell wrappers.",
+    "",
+    "Human-readable guidance for these rules lives in .claude/permissions.md."
+  ],
+
+  "permissions": {
+    "allow": [
+      "Bash(git status)",
+      "Bash(git status --short)",
+      "Bash(git diff)",
+      "Bash(git diff --stat)",
+      "Bash(git log)",
+      "Bash(git log --oneline)",
+      "Bash(git show:*)",
+      "Bash(rg:*)",
+      "Bash(find:*)",
+      "Bash(ls)",
+      "Bash(ls -la)",
+      "Bash(cat:*)",
+      "Read(./**)",
+      "Edit(./**)",
+      "Write(./**)"
+    ],
+
+    "ask": [
+      "Bash(git add:*)",
+      "Bash(git commit:*)",
+      "Bash(git push:*)",
+      "Bash(git reset:*)",
+      "Bash(git clean:*)",
+      "Bash(rm:*)",
+      "Bash(rmdir:*)",
+      "Bash(bash -lc:*)",
+      "Bash(sh -c:*)",
+      "Bash(zsh -c:*)",
+
+      "Bash(npm test:*)",
+      "Bash(npm run:*)",
+      "Bash(npm install:*)",
+      "Bash(dotnet build:*)",
+      "Bash(dotnet test:*)",
+      "Bash(dotnet restore:*)",
+      "Bash(pytest:*)",
+      "Bash(pip install:*)",
+
+      "Bash(aws cloudformation deploy:*)",
+      "Bash(aws cloudformation delete-stack:*)",
+      "Bash(aws lambda invoke:*)",
+      "Bash(aws logs:*)",
+      "Bash(terraform plan:*)",
+      "Bash(terraform apply:*)",
+      "Bash(terraform destroy:*)"
+    ],
+
+    "deny": [
+      "Read(./**/.env)",
+      "Read(./**/.env.*)",
+      "Read(./**/secrets/**)",
+      "Read(./**/*.pem)",
+      "Read(./**/*.key)"
+    ]
+  },
+
+  "env": {
+    "_comment": [
+      "Forward only safe, commonly required environment variables.",
+      "Remove entries that do not apply to this project. Never hard-code",
+      "secrets here — rely on the user's shell environment instead."
+    ],
+    "_example_aws": "AWS_PROFILE, AWS_REGION, AWS_DEFAULT_REGION",
+    "_example_dotnet": "DOTNET_ENVIRONMENT, ASPNETCORE_ENVIRONMENT",
+    "_example_node": "NODE_ENV"
+  }
+}

@@ -1,0 +1,147 @@
+# Codex project configuration
+#
+# Intended location:
+# .codex/config.toml
+#
+# This file contains repo-scoped Codex defaults. Codex also supports user-level
+# config at ~/.codex/config.toml. Project config is only loaded for trusted
+# projects and has lower precedence than CLI flags and selected profiles.
+#
+# Keep this file conservative. Do not place secrets, tokens, credentials,
+# or project-private values here.
+
+################################################################################
+# Core model behavior
+################################################################################
+
+# EXAMPLE VALUE — replace per project. The string below is illustrative and
+# must be updated to a real, supported Codex model string before this config
+# is used. Keep in sync with the profile blocks further down.
+model = "gpt-5.4"
+
+# Keep a pragmatic communication style for engineering work.
+# Allowed examples in Codex docs include: none | friendly | pragmatic
+personality = "pragmatic"
+
+# Use higher reasoning for planning-heavy repository work.
+# Allowed examples include: minimal | low | medium | high | xhigh
+model_reasoning_effort = "high"
+
+# Keep output detail useful but not overly verbose by default.
+# Allowed examples include: low | medium | high
+model_verbosity = "medium"
+
+################################################################################
+# Sandbox and approvals
+################################################################################
+
+# Conservative default: allow editing inside the workspace, but do not give full
+# system access by default.
+sandbox_mode = "workspace-write"
+
+# Conservative default: ask for approval when commands need escalation.
+# Avoid "never" unless the project and environment are explicitly safe.
+approval_policy = "on-request"
+
+################################################################################
+# Web search
+################################################################################
+
+# Cached web search is safer and lower-risk for normal repo work.
+# Use "live" only when the task explicitly requires current web information.
+# Use "disabled" for projects that should not use web search.
+web_search = "cached"
+
+################################################################################
+# Shell environment
+################################################################################
+
+# Forward only safe, commonly required environment variables into spawned commands.
+# Add project-specific values only when needed and never include secrets here.
+#
+# EXAMPLE LIST — trim per project. The base entries (PATH, HOME, USER, USERNAME,
+# SHELL, PWD, TMPDIR, TEMP, TMP) are generally useful. The entries below them
+# are illustrative for an AWS + .NET + Node project. Remove the ones that do
+# not apply to this project (e.g. drop AWS_* if the project is not on AWS,
+# drop DOTNET_* / ASPNETCORE_* if the project is not .NET, drop NODE_ENV if
+# the project is not Node). Add project-specific variables as needed.
+[shell_environment_policy]
+include_only = [
+  "PATH",
+  "HOME",
+  "USER",
+  "USERNAME",
+  "SHELL",
+  "PWD",
+  "TMPDIR",
+  "TEMP",
+  "TMP",
+  # --- Example: AWS projects (remove if not on AWS) ---
+  "AWS_PROFILE",
+  "AWS_REGION",
+  "AWS_DEFAULT_REGION",
+  # --- Example: .NET projects (remove if not .NET) ---
+  "DOTNET_ENVIRONMENT",
+  "ASPNETCORE_ENVIRONMENT",
+  # --- Example: Node projects (remove if not Node) ---
+  "NODE_ENV"
+]
+
+################################################################################
+# Feature flags
+################################################################################
+
+[features]
+
+# Speeds up repeated shell work where supported.
+shell_snapshot = true
+
+################################################################################
+# Project profiles
+################################################################################
+# Use profiles for repeatable operating modes. These are examples and should be
+# adjusted per project.
+
+[profiles.default]
+model = "gpt-5.4"  # EXAMPLE — replace with real model string per project
+approval_policy = "on-request"
+sandbox_mode = "workspace-write"
+model_reasoning_effort = "high"
+model_verbosity = "medium"
+
+[profiles.planning]
+model = "gpt-5.4"  # EXAMPLE — replace with real model string per project
+approval_policy = "on-request"
+sandbox_mode = "workspace-write"
+model_reasoning_effort = "high"
+model_verbosity = "high"
+
+[profiles.implementation]
+model = "gpt-5.4"  # EXAMPLE — replace with real model string per project
+approval_policy = "on-request"
+sandbox_mode = "workspace-write"
+model_reasoning_effort = "medium"
+model_verbosity = "medium"
+
+[profiles.audit]
+model = "gpt-5.4"  # EXAMPLE — replace with real model string per project
+approval_policy = "on-request"
+sandbox_mode = "workspace-write"
+model_reasoning_effort = "high"
+model_verbosity = "high"
+
+################################################################################
+# Project notes
+################################################################################
+# Repo operating guidance should live in AGENTS.md.
+# Durable project truth should live in docs/state-editable/.
+# Policies should live in docs/policy/.
+# Repeatable workflows should live in .agents/skills-editable/.
+# Temporary work should live in work-editable/.
+#
+# This repo also supports parallel agent configuration folders. See:
+# - `.claude/` for Claude Code project configuration
+# - `.codex/` (this folder) for Codex configuration
+# Additional agent folders (e.g. `.cursor/`, `.aider/`) may be added as those
+# agents are adopted. Keep per-agent configuration scoped to its own folder so
+# projects can mix or drop agents without churning unrelated config.

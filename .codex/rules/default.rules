@@ -1,0 +1,419 @@
+# Codex default command rules
+#
+# Intended location:
+# .codex/rules/default.rules
+#
+# Rules control which commands Codex can run outside the sandbox. The rules
+# language is Starlark-like and supports prefix_rule().
+#
+# Keep project rules conservative. Prefer prompt for commands that can mutate
+# external systems, write to Git history, deploy infrastructure, or access
+# sensitive cloud resources.
+#
+# Test rules with:
+#
+# codex execpolicy check --pretty --rules .codex/rules/default.rules -- <command>
+#
+# ------------------------------------------------------------------------------
+# IMPORTANT — per-project customization
+# ------------------------------------------------------------------------------
+# Many of the rule blocks below are tech-stack-specific EXAMPLES. The generic,
+# keep-by-default blocks are the Git inspection, local build/test (npm, dotnet,
+# pytest — keep only the ones your project uses), shell wrappers, and
+# destructive local command blocks.
+#
+# The following blocks are EXAMPLES — delete them if the project does not use
+# the associated stack:
+#   - "AWS / cloud commands"         (delete if project is not on AWS)
+#   - "Terraform / IaC commands"     (delete if project does not use Terraform)
+#   - npm rules                      (delete if project is not Node.js)
+#   - dotnet rules                   (delete if project is not .NET)
+#   - pytest / pip rules             (delete if project is not Python)
+#
+# Treat unused rules as noise: they add no value and can match unrelated
+# commands by accident. Keep this file tight per project.
+# ------------------------------------------------------------------------------
+
+################################################################################
+# Safe read-only local inspection
+################################################################################
+
+prefix_rule(
+    pattern = ["git", "status"],
+    decision = "allow",
+    justification = "Reading Git status is safe and useful for repo inspection.",
+    match = [
+        "git status",
+        "git status --short",
+    ],
+)
+
+prefix_rule(
+    pattern = ["git", "diff"],
+    decision = "allow",
+    justification = "Reading diffs is safe and required for Git-ready review.",
+    match = [
+        "git diff",
+        "git diff --stat",
+    ],
+)
+
+prefix_rule(
+    pattern = ["git", "log"],
+    decision = "allow",
+    justification = "Reading Git history is safe.",
+    match = [
+        "git log",
+        "git log --oneline",
+    ],
+)
+
+prefix_rule(
+    pattern = ["git", "show"],
+    decision = "allow",
+    justification = "Reading Git objects is safe.",
+    match = [
+        "git show",
+    ],
+)
+
+prefix_rule(
+    pattern = ["rg"],
+    decision = "allow",
+    justification = "Ripgrep is safe for repository search.",
+    match = [
+        "rg TODO",
+        "rg wallet",
+    ],
+)
+
+prefix_rule(
+    pattern = ["find"],
+    decision = "allow",
+    justification = "Find is safe for local file discovery when used for inspection.",
+    match = [
+        "find . -maxdepth 2 -type f",
+    ],
+)
+
+prefix_rule(
+    pattern = ["ls"],
+    decision = "allow",
+    justification = "Listing files is safe.",
+    match = [
+        "ls",
+        "ls -la",
+    ],
+)
+
+prefix_rule(
+    pattern = ["cat"],
+    decision = "allow",
+    justification = "Reading files is safe.",
+    match = [
+        "cat README.md",
+    ],
+)
+
+################################################################################
+# Local build and test commands
+################################################################################
+# These are usually safe but can execute project code. Keep as prompt by default
+# until the repo is trusted and commands are understood.
+
+prefix_rule(
+    pattern = ["npm", "test"],
+    decision = "prompt",
+    justification = "Tests are expected, but npm scripts can execute arbitrary project code.",
+    match = [
+        "npm test",
+    ],
+)
+
+prefix_rule(
+    pattern = ["npm", "run"],
+    decision = "prompt",
+    justification = "npm run can execute arbitrary project scripts; review before running.",
+    match = [
+        "npm run build",
+        "npm run test:integration",
+    ],
+)
+
+prefix_rule(
+    pattern = ["dotnet", "test"],
+    decision = "prompt",
+    justification = "Running .NET tests is expected but still executes project code.",
+    match = [
+        "dotnet test",
+    ],
+)
+
+prefix_rule(
+    pattern = ["dotnet", "build"],
+    decision = "prompt",
+    justification = "Building .NET projects is usually safe but executes restore/build logic.",
+    match = [
+        "dotnet build",
+    ],
+)
+
+prefix_rule(
+    pattern = ["pytest"],
+    decision = "prompt",
+    justification = "Running Python tests executes project code.",
+    match = [
+        "pytest",
+    ],
+)
+
+################################################################################
+# Package installation
+################################################################################
+# Dependency installation can execute lifecycle scripts and modify lock files.
+# Prompt by default.
+
+prefix_rule(
+    pattern = ["npm", "install"],
+    decision = "prompt",
+    justification = "Dependency installation may modify files and execute lifecycle scripts.",
+    match = [
+        "npm install",
+    ],
+)
+
+prefix_rule(
+    pattern = ["dotnet", "restore"],
+    decision = "prompt",
+    justification = "Package restore may access external feeds and should be approved.",
+    match = [
+        "dotnet restore",
+    ],
+)
+
+prefix_rule(
+    pattern = ["pip", "install"],
+    decision = "prompt",
+    justification = "Installing Python packages can execute untrusted code and change the environment.",
+    match = [
+        "pip install -r requirements.txt",
+    ],
+)
+
+################################################################################
+# AWS / cloud commands  —  EXAMPLE BLOCK, remove if project is not on AWS
+################################################################################
+# Read-only identity and inspection commands can be allowed or prompted depending
+# on project sensitivity. Mutating AWS commands must prompt.
+
+prefix_rule(
+    pattern = ["aws", "sts", "get-caller-identity"],
+    decision = "allow",
+    justification = "Checking AWS identity is a safe read-only validation step.",
+    match = [
+        "aws sts get-caller-identity",
+        "aws sts get-caller-identity --profile dev",
+    ],
+)
+
+prefix_rule(
+    pattern = ["aws", "cloudformation", "validate-template"],
+    decision = "allow",
+    justification = "CloudFormation template validation is read-only and useful before deployment.",
+    match = [
+        "aws cloudformation validate-template --template-body file://template.yaml",
+    ],
+)
+
+prefix_rule(
+    pattern = ["aws", "cloudformation", "deploy"],
+    decision = "prompt",
+    justification = "CloudFormation deploy mutates infrastructure and must be explicitly approved.",
+    match = [
+        "aws cloudformation deploy --template-file template.yaml --stack-name example",
+    ],
+)
+
+prefix_rule(
+    pattern = ["aws", "cloudformation", "delete-stack"],
+    decision = "prompt",
+    justification = "Deleting stacks is destructive and must be explicitly approved.",
+    match = [
+        "aws cloudformation delete-stack --stack-name example",
+    ],
+)
+
+prefix_rule(
+    pattern = ["aws", "lambda", "invoke"],
+    decision = "prompt",
+    justification = "Invoking Lambda may trigger real side effects depending on the function.",
+    match = [
+        "aws lambda invoke --function-name example response.json",
+    ],
+)
+
+prefix_rule(
+    pattern = ["aws", "logs"],
+    decision = "prompt",
+    justification = "Reading logs may expose sensitive information; approve per task.",
+    match = [
+        "aws logs describe-log-groups",
+        "aws logs filter-log-events --log-group-name example",
+    ],
+)
+
+################################################################################
+# Terraform / IaC commands  —  EXAMPLE BLOCK, remove if project does not use Terraform
+################################################################################
+
+prefix_rule(
+    pattern = ["terraform", "fmt"],
+    decision = "allow",
+    justification = "Terraform formatting is a local deterministic formatting operation.",
+    match = [
+        "terraform fmt",
+        "terraform fmt -check",
+    ],
+)
+
+prefix_rule(
+    pattern = ["terraform", "validate"],
+    decision = "allow",
+    justification = "Terraform validation is a safe local validation step.",
+    match = [
+        "terraform validate",
+    ],
+)
+
+prefix_rule(
+    pattern = ["terraform", "plan"],
+    decision = "prompt",
+    justification = "Terraform plan may contact cloud providers and expose sensitive state details.",
+    match = [
+        "terraform plan",
+    ],
+)
+
+prefix_rule(
+    pattern = ["terraform", "apply"],
+    decision = "prompt",
+    justification = "Terraform apply mutates infrastructure and must be explicitly approved.",
+    match = [
+        "terraform apply",
+    ],
+)
+
+prefix_rule(
+    pattern = ["terraform", "destroy"],
+    decision = "prompt",
+    justification = "Terraform destroy is destructive and must be explicitly approved.",
+    match = [
+        "terraform destroy",
+    ],
+)
+
+################################################################################
+# Git mutation commands
+################################################################################
+# Let agents inspect freely, but require approval before changing Git state.
+
+prefix_rule(
+    pattern = ["git", "add"],
+    decision = "prompt",
+    justification = "Staging files changes repository state and should be approved.",
+    match = [
+        "git add .",
+        "git add README.md",
+    ],
+)
+
+prefix_rule(
+    pattern = ["git", "commit"],
+    decision = "prompt",
+    justification = "Creating commits changes Git history and should be approved.",
+    match = [
+        "git commit -m example",
+    ],
+)
+
+prefix_rule(
+    pattern = ["git", "push"],
+    decision = "prompt",
+    justification = "Pushing changes affects remote repository state and must be approved.",
+    match = [
+        "git push",
+    ],
+)
+
+prefix_rule(
+    pattern = ["git", "reset"],
+    decision = "prompt",
+    justification = "Reset can discard or rewrite work and must be approved.",
+    match = [
+        "git reset --hard",
+    ],
+)
+
+prefix_rule(
+    pattern = ["git", "clean"],
+    decision = "prompt",
+    justification = "Git clean can delete untracked files and must be approved.",
+    match = [
+        "git clean -fd",
+    ],
+)
+
+################################################################################
+# Destructive local commands
+################################################################################
+
+prefix_rule(
+    pattern = ["rm"],
+    decision = "prompt",
+    justification = "Removing files can be destructive. Approve only when the target is understood.",
+    match = [
+        "rm file.txt",
+        "rm -rf build",
+    ],
+)
+
+prefix_rule(
+    pattern = ["rmdir"],
+    decision = "prompt",
+    justification = "Removing directories can be destructive.",
+    match = [
+        "rmdir folder",
+    ],
+)
+
+################################################################################
+# Shell wrappers
+################################################################################
+# Shell wrappers can hide compound commands. Prompt by default.
+
+prefix_rule(
+    pattern = ["bash", "-lc"],
+    decision = "prompt",
+    justification = "Shell wrappers can hide multiple commands; review before running.",
+    match = [
+        "bash -lc echo hello",
+    ],
+)
+
+prefix_rule(
+    pattern = ["sh", "-c"],
+    decision = "prompt",
+    justification = "Shell wrappers can hide multiple commands; review before running.",
+    match = [
+        "sh -c echo hello",
+    ],
+)
+
+prefix_rule(
+    pattern = ["zsh", "-c"],
+    decision = "prompt",
+    justification = "Shell wrappers can hide multiple commands; review before running.",
+    match = [
+        "zsh -c echo hello",
+    ],
+)

@@ -1,0 +1,87 @@
+/
+├─ README.md
+├─ AGENTS.md
+├─ .codex/
+│  ├─ config.toml
+│  └─ rules/
+│     └─ default.rules
+├─ .claude/
+│  ├─ settings.json
+│  ├─ permissions.md
+│  └─ README.md
+├─ .agents/
+│  └─ skills-editable/
+│     ├─ README.md
+│     ├─ add-endpoint/
+│     ├─ split-lambda/
+│     ├─ run-test-audit/
+│     ├─ aws-cli-investigation/
+│     ├─ deploy-infrastructure/
+│     ├─ cost-review/
+│     ├─ update-state-docs/
+│     └─ propose-policy-update/
+├─ docs/
+│  ├─ operating-model/
+│  │  ├─ agent-workflow.md
+│  │  ├─ task-lifecycle.md
+│  │  ├─ policy-governance.md
+│  │  └─ evidence-standard.md
+│  ├─ policy/
+│  │  ├─ coding-policy.md
+│  │  ├─ configuration-centralization-policy.md
+│  │  ├─ comment-policy.md
+│  │  ├─ naming-conventions-policy.md
+│  │  ├─ logging-policy.md
+│  │  ├─ testing-policy.md
+│  │  ├─ git-ready-policy.md
+│  │  ├─ cleanliness-policy.md
+│  │  ├─ production-ready-criteria.md
+│  │  └─ human-contributor-rules.md
+│  ├─ state-editable/
+│  │  ├─ architecture.md
+│  │  ├─ current-implementation.md
+│  │  ├─ target-architecture.md
+│  │  ├─ api-surface.md
+│  │  ├─ domain-rules.md
+│  │  ├─ decision-log.md
+│  │  ├─ known-gaps.md
+│  │  └─ changelog.md
+│  ├─ reference-editable/
+│  │  ├─ setup.md
+│  │  ├─ getting-started.md
+│  │  ├─ how-to-build.md
+│  │  ├─ telemetry.md
+│  │  ├─ faq.md
+│  │  └─ troubleshooting.md
+│  └─ templates/
+│     ├─ architecture-template.md
+│     ├─ task-template.md
+│     ├─ skill-template.md
+│     ├─ decision-log-entry-template.md
+│     ├─ policy-change-template.md
+│     ├─ evidence-template.md
+│     ├─ domain-rules-template.md
+│     └─ api-surface-template.md
+├─ tasks-editable/
+│  ├─ active/
+│  ├─ backlog/
+│  └─ done/
+└─ work-editable/
+   ├─ active/
+   └─ archive/
+
+Notes:
+- Templates are canonical in `docs/templates/`. The earlier
+  `tasks-editable/templates/task-template.md` duplicate is now a pointer to
+  the canonical file and is not part of the template structure.
+- `.codex/` and `.claude/` are parallel per-agent configuration folders.
+  Projects may keep one or both. As other agents are adopted (e.g.
+  `.cursor/`, `.aider/`, or a tool-agnostic `.agent/`), follow the same
+  pattern: give each agent its own folder and keep its configuration
+  scoped there. Shared operating rules live in `AGENTS.md` and `docs/`.
+- Folders marked `-editable` contain project-specific or task-specific
+  context that contributors and agents are expected to maintain.
+- The 8 seed skill folders under `.agents/skills-editable/` are optional
+  starting points. Populate them with real `SKILL.md` files as repeatable
+  workflows emerge during project work, and delete any that do not apply.
+  See `.agents/skills-editable/README.md` for the growth philosophy.
